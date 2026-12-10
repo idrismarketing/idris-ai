@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Bell, BriefcaseBusiness, Building2, Camera, ChartNoAxesCombined, ChevronRight, CircleHelp, Compass, FileText, Gavel, Globe2, Heart, LayoutDashboard, LogIn, Menu, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Users, Wallet, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Building2, Camera, ChevronRight, CircleHelp, Gavel, Globe2, Heart, LayoutDashboard, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Users, X } from "lucide-react";
 
 type Section = "Overview" | "Marketplace" | "Businesses" | "AI Studio" | "Auctions" | "Messages";
 type Listing = { title: string; category: string; price: string; location: string; emoji: string; description: string };
