@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { getSupabaseBrowserClient } from "../lib/supabase/client";
 import { ArrowUpRight, BriefcaseBusiness, Building2, Camera, ChevronRight, CircleHelp, Gavel, Globe2, Heart, LayoutDashboard, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Users, X } from "lucide-react";
 
 type Section = "Overview" | "Marketplace" | "Businesses" | "AI Studio" | "Auctions" | "Messages";
@@ -31,6 +32,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
 
   const filteredListings = useMemo(() => listings.filter(item =>
@@ -39,23 +41,41 @@ export default function Home() {
   ), [category, query]);
 
   async function handleAuth() {
+    if (authLoading) return;
     setNotice("");
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) {
-      setNotice("Demo preview: add your Supabase URL and anon key to .env.local to activate secure account registration and sign-in.");
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setNotice("Please enter a valid email address.");
       return;
     }
+    if (password.length < 6) {
+      setNotice("Your password must be at least 6 characters.");
+      return;
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setNotice("Supabase is not configured for this deployment yet. Add the Supabase Project URL and publishable key to the app's environment variables, then redeploy.");
+      return;
+    }
+
+    setAuthLoading(true);
     try {
-      const { createClient } = await import("@supabase/supabase-js");
-      const supabase = createClient(url, key);
       const result = authMode === "signup"
-        ? await supabase.auth.signUp({ email, password })
-        : await supabase.auth.signInWithPassword({ email, password });
+        ? await supabase.auth.signUp({ email: normalizedEmail, password })
+        : await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
       if (result.error) throw result.error;
-      setNotice(authMode === "signup" ? "Account created. Check your email if confirmation is enabled." : "You are signed in.");
+
+      if (authMode === "signup" && !result.data.session) {
+        setNotice("Your account request was received. Check your email for the confirmation link before signing in.");
+      } else {
+        setNotice(authMode === "signup" ? "Your account has been created and you're signed in." : "You're signed in successfully.");
+      }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      setAuthLoading(false);
     }
   }
 
@@ -155,7 +175,7 @@ export default function Home() {
         <h2>{authMode==="signup"?"Join the iDris community":"Welcome back"}</h2><p>{authMode==="signup"?"Create your account and start connecting with opportunities across Africa.":"Sign in to continue to your iDris workspace."}</p>
         <input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/>
         <input type="password" placeholder="Password (at least 6 characters)" value={password} onChange={e=>setPassword(e.target.value)}/>
-        <button className="btn btn-primary" onClick={handleAuth} disabled={!email || password.length<6}>{authMode==="signup"?"Create account":"Log in"}</button>
+        <button className="btn btn-primary" onClick={handleAuth} disabled={authLoading || !email.trim() || password.length<6}>{authLoading ? "Please wait..." : authMode==="signup" ? "Create account" : "Log in"}</button>
         {notice && <div className="notice">{notice}</div>}
         <p style={{marginTop:17,marginBottom:0,textAlign:"center"}}>{authMode==="signup"?"Already have an account?":"New to iDris?"} <button style={{border:0,background:"none",color:"#701b3c",fontWeight:800}} onClick={()=>{setAuthMode(authMode==="signup"?"login":"signup");setNotice("");}}>{authMode==="signup"?"Log in":"Create an account"}</button></p>
       </div></div>}
