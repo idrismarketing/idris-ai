@@ -1,0 +1,10 @@
+{
+  "name": "iDris — Africa Connected",
+  "short_name": "iDris",
+  "description": "Discover businesses, products and opportunities across Africa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f9",
+  "theme_color": "#701b3c",
+  "icons": []
+}

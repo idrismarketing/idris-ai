@@ -1,0 +1,172 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ArrowUpRight, Bell, BriefcaseBusiness, Building2, Camera, ChartNoAxesCombined, ChevronRight, CircleHelp, Compass, FileText, Gavel, Globe2, Heart, LayoutDashboard, LogIn, Menu, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Users, Wallet, X } from "lucide-react";
+
+type Section = "Overview" | "Marketplace" | "Businesses" | "AI Studio" | "Auctions" | "Messages";
+type Listing = { title: string; category: string; price: string; location: string; emoji: string; description: string };
+
+const listings: Listing[] = [
+  { title: "Toyota Hilux 2.8 GD-6", category: "Vehicles", price: "US$28,500", location: "Harare, Zimbabwe", emoji: "🛻", description: "Well maintained · 2021 model" },
+  { title: "Fresh farm tomatoes", category: "Agriculture", price: "US$4 / crate", location: "Darwendale, Zimbabwe", emoji: "🍅", description: "Farm fresh · Bulk orders welcome" },
+  { title: "Commercial office space", category: "Property", price: "US$650 / month", location: "Avondale, Harare", emoji: "🏢", description: "Central location · Secure parking" },
+  { title: "Professional camera kit", category: "Electronics", price: "US$1,200", location: "Bulawayo, Zimbabwe", emoji: "📷", description: "Creator bundle · Excellent condition" },
+  { title: "Poultry starter pack", category: "Agriculture", price: "US$85", location: "Chitungwiza, Zimbabwe", emoji: "🐓", description: "Feeders, drinkers and starter supplies" },
+  { title: "Creative brand package", category: "Services", price: "From US$150", location: "Harare, Zimbabwe", emoji: "🎨", description: "Brand identity · Design · Marketing" },
+];
+
+const categories = ["All", "Vehicles", "Property", "Agriculture", "Electronics", "Services"];
+const navItems: { label: Section; icon: typeof LayoutDashboard }[] = [
+  { label: "Overview", icon: LayoutDashboard }, { label: "Marketplace", icon: ShoppingBag },
+  { label: "Businesses", icon: Building2 }, { label: "AI Studio", icon: Sparkles },
+  { label: "Auctions", icon: Gavel }, { label: "Messages", icon: MessageCircle },
+];
+
+export default function Home() {
+  const [section, setSection] = useState<Section>("Overview");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState("");
+  const [saved, setSaved] = useState<string[]>([]);
+
+  const filteredListings = useMemo(() => listings.filter(item =>
+    (category === "All" || item.category === category) &&
+    (item.title + " " + item.description + " " + item.location).toLowerCase().includes(query.toLowerCase())
+  ), [category, query]);
+
+  async function handleAuth() {
+    setNotice("");
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !key) {
+      setNotice("Demo preview: add your Supabase URL and anon key to .env.local to activate secure account registration and sign-in.");
+      return;
+    }
+    try {
+      const { createClient } = await import("@supabase/supabase-js");
+      const supabase = createClient(url, key);
+      const result = authMode === "signup"
+        ? await supabase.auth.signUp({ email, password })
+        : await supabase.auth.signInWithPassword({ email, password });
+      if (result.error) throw result.error;
+      setNotice(authMode === "signup" ? "Account created. Check your email if confirmation is enabled." : "You are signed in.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    }
+  }
+
+  function goTo(next: Section) {
+    setSection(next);
+    if (next === "Marketplace") setCategory("All");
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#" aria-label="iDris home">
+          <span className="brand-mark">i</span><span>iDris<small>AFRICA CONNECTED</small></span>
+        </a>
+        <nav className="top-links"><a href="#marketplace" onClick={() => goTo("Marketplace")}>Explore</a><a href="#business" onClick={() => goTo("Businesses")}>For business</a><a href="#ai" onClick={() => goTo("AI Studio")}>iDris AI</a></nav>
+        <div className="top-actions">
+          <button className="btn btn-outline" onClick={() => { setAuthMode("login"); setAuthOpen(true); }}>Log in</button>
+          <button className="btn btn-primary" onClick={() => { setAuthMode("signup"); setAuthOpen(true); }}>Get started <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}} /></button>
+          <span className="avatar">iD</span>
+        </div>
+      </header>
+
+      <section className="hero">
+        <div className="hero-content">
+          <div className="eyebrow">One platform. A continent of possibilities.</div>
+          <h1>Africa is full of<br/>possibility. Find yours.</h1>
+          <p>Discover businesses, shop local, connect with people and unlock opportunities across Africa — all in one place.</p>
+          <form className="hero-search" onSubmit={(event) => { event.preventDefault(); goTo("Marketplace"); }}>
+            <Search size={18} color="#8a7c82" style={{alignSelf:"center",marginLeft:9}} />
+            <input aria-label="Search iDris" placeholder="What are you looking for today?" value={query} onChange={e => setQuery(e.target.value)} />
+            <button className="btn btn-primary" type="submit">Explore iDris</button>
+          </form>
+        </div>
+      </section>
+
+      <main className="main-wrap">
+        <aside className="sidebar">
+          <div className="side-label">Workspace</div>
+          <nav className="side-nav">
+            {navItems.map(({label, icon: Icon}) => <button key={label} className={section === label ? "active" : ""} onClick={() => goTo(label)}><Icon size={17}/>{label}</button>)}
+          </nav>
+          <div className="side-label" style={{marginTop:28}}>Your account</div>
+          <nav className="side-nav">
+            <button onClick={() => { setAuthMode("signup"); setAuthOpen(true); }}><Users size={17}/>Create account</button>
+            <button onClick={() => setNotice("Help centre is coming soon.")}><CircleHelp size={17}/>Help centre</button>
+          </nav>
+          <div style={{marginTop:34,padding:15,borderRadius:13,background:"#f5edf0"}}>
+            <div style={{fontSize:11,fontWeight:800,color:"#701b3c",marginBottom:7}}>BUILT FOR AFRICA</div>
+            <div style={{fontSize:11,color:"#786a70",lineHeight:1.6}}>Local discovery. Regional connections. Global ambition.</div>
+          </div>
+        </aside>
+
+        <section className="content">
+          {section === "Overview" && <>
+            <div className="section-head"><div><h2>Welcome to iDris</h2><p>Your gateway to people, businesses and opportunities.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Join iDris</button></div>
+            <div className="stats">
+              {[{label:"Marketplace listings",value:"Explore",note:"Discover what's available",icon:ShoppingBag},{label:"Business directory",value:"Connect",note:"Find local businesses",icon:Building2},{label:"AI marketing tools",value:"Create",note:"Bring your ideas to life",icon:Sparkles},{label:"African reach",value:"54",note:"Countries in one vision",icon:Globe2}].map(({label,value,note,icon:Icon})=><div className="stat-card" key={label}><div className="stat-top"><span>{label}</span><Icon size={16}/></div><div className="stat-value">{value}</div><div className="stat-note">{note}</div></div>)}
+            </div>
+            <div className="grid-two">
+              <div className="panel"><h3 className="panel-title">Explore the ecosystem</h3>
+                <div className="activity"><div className="activity-icon"><Store size={17}/></div><div><strong>Discover the marketplace</strong><span>Products and services from across Africa</span></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>Explore</button></div>
+                <div className="activity"><div className="activity-icon"><Building2 size={17}/></div><div><strong>Grow your business</strong><span>Give your brand a place to be discovered</span></div><button className="btn btn-light" onClick={() => goTo("Businesses")}>Explore</button></div>
+                <div className="activity"><div className="activity-icon"><Sparkles size={17}/></div><div><strong>Create with iDris AI</strong><span>Marketing tools built for ambitious brands</span></div><button className="btn btn-light" onClick={() => goTo("AI Studio")}>Explore</button></div>
+              </div>
+              <div className="panel"><h3 className="panel-title">Quick actions</h3><div className="quick-grid">
+                <button className="quick-action" onClick={() => goTo("Marketplace")}><ShoppingBag size={19} color="#701b3c"/><b>Browse products</b><span>Find what you need</span></button>
+                <button className="quick-action" onClick={() => goTo("Businesses")}><BriefcaseBusiness size={19} color="#701b3c"/><b>Find a business</b><span>Connect locally</span></button>
+                <button className="quick-action" onClick={() => goTo("AI Studio")}><Camera size={19} color="#701b3c"/><b>Create content</b><span>Make your brand stand out</span></button>
+                <button className="quick-action" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={19} color="#701b3c"/><b>Join iDris</b><span>Start your journey</span></button>
+              </div></div>
+            </div>
+            <div className="section-head" style={{marginTop:12}}><div><h2>Featured discoveries</h2><p>A preview of what's possible on iDris.</p></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>View marketplace <ChevronRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></button></div>
+            <div className="listing-grid">{listings.slice(0,3).map(item => <ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={() => setSaved(old => old.includes(item.title) ? old.filter(x=>x!==item.title) : [...old,item.title])}/>)}</div>
+          </>}
+
+          {section === "Marketplace" && <>
+            <div className="section-head"><div><h2>Marketplace</h2><p>Discover products and services from local sellers.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</button></div>
+            <div className="market-toolbar"><input placeholder="Search products, services or locations..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light"><Search size={15}/></button></div>
+            <div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div>
+            <div className="listing-grid">{filteredListings.length ? filteredListings.map(item=><ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={()=>setSaved(old=>old.includes(item.title)?old.filter(x=>x!==item.title):[...old,item.title])}/>) : <div className="empty-state">No listings match that search. Try another keyword or category.</div>}</div>
+          </>}
+
+          {section === "Businesses" && <ModulePage icon={<Building2 size={23}/>} title="Business directory" description="A home for African businesses to be discovered, trusted and connected." items={[["Create a business profile","Showcase your company, services and contact details."],["Reach new customers","Help people discover your business by category and location."],["Build your reputation","Create a trusted presence and grow your audience."]]} action="Register your business" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
+
+          {section === "AI Studio" && <ModulePage icon={<Sparkles size={23}/>} title="iDris AI Studio" description="Your creative and marketing workspace — built to help African businesses move faster." items={[["Social media content","Generate campaign ideas, captions and content calendars."],["Advert and poster creation","Turn a brief into creative directions for your next campaign."],["Video concepts and scripts","Develop short-form video ideas, hooks and scripts."]]} action="Get early access" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
+
+          {section === "Auctions" && <ModulePage icon={<Gavel size={23}/>} title="iDris Auctions" description="A future-ready space for transparent bidding and exciting finds." items={[["Discover live auctions","Explore listings and follow items that interest you."],["Place bids with confidence","A clear bidding journey with account verification."],["Stay in the loop","Get updates when bids change or auctions close."]]} action="Join the waitlist" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
+
+          {section === "Messages" && <ModulePage icon={<MessageCircle size={23}/>} title="Messages" description="Keep conversations with sellers, customers and business partners in one place." items={[["Buyer and seller conversations","Ask questions and discuss listings."],["Business enquiries","Connect directly with registered businesses."],["Opportunity connections","Build relationships across the iDris network."]]} action="Create your account" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
+        </section>
+      </main>
+
+      <footer className="footer">© 2026 iDris. Africa Connected. Opportunities Unlocked. <span style={{margin:"0 8px"}}>·</span> Built with ambition in Africa.</footer>
+
+      {authOpen && <div className="modal-backdrop" onClick={()=>setAuthOpen(false)}><div className="modal" onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:17}}><div className="brand"><span className="brand-mark">i</span><span>iDris<small>AFRICA CONNECTED</small></span></div><button className="btn btn-light" onClick={()=>setAuthOpen(false)} aria-label="Close"><X size={17}/></button></div>
+        <h2>{authMode==="signup"?"Join the iDris community":"Welcome back"}</h2><p>{authMode==="signup"?"Create your account and start connecting with opportunities across Africa.":"Sign in to continue to your iDris workspace."}</p>
+        <input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/>
+        <input type="password" placeholder="Password (at least 6 characters)" value={password} onChange={e=>setPassword(e.target.value)}/>
+        <button className="btn btn-primary" onClick={handleAuth} disabled={!email || password.length<6}>{authMode==="signup"?"Create account":"Log in"}</button>
+        {notice && <div className="notice">{notice}</div>}
+        <p style={{marginTop:17,marginBottom:0,textAlign:"center"}}>{authMode==="signup"?"Already have an account?":"New to iDris?"} <button style={{border:0,background:"none",color:"#701b3c",fontWeight:800}} onClick={()=>{setAuthMode(authMode==="signup"?"login":"signup");setNotice("");}}>{authMode==="signup"?"Log in":"Create an account"}</button></p>
+      </div></div>}
+    </div>
+  );
+}
+
+function ListingCard({item,saved,onSave}:{item:Listing;saved:boolean;onSave:()=>void}) {
+  return <article className="listing-card"><div className="listing-art">{item.emoji}</div><div className="listing-body"><div className="listing-tag">{item.category}</div><h3>{item.title}</h3><p>{item.description}</p><div className="listing-foot"><span>{item.price}</span><span>{item.location}</span></div><button onClick={onSave} style={{border:0,background:"transparent",padding:"12px 0 0",fontSize:10,color:saved?"#701b3c":"#887c82",fontWeight:700}}><Heart size={13} fill={saved?"#701b3c":"none"} style={{display:"inline",verticalAlign:"middle",marginRight:5}}/>{saved?"Saved":"Save listing"}</button></div></article>;
+}
+
+function ModulePage({icon,title,description,items,action,onAction}:{icon:React.ReactNode;title:string;description:string;items:[string,string][];action:string;onAction:()=>void}) {
+  return <><div className="section-head"><div><h2>{title}</h2><p>{description}</p></div></div><div className="panel" style={{padding:26,marginBottom:17}}><div className="feature-symbol">{icon}</div><h2 style={{fontFamily:"Manrope",fontSize:25,margin:"17px 0 8px"}}>{title}</h2><p style={{fontSize:13,color:"#81777b",lineHeight:1.7,maxWidth:620,margin:"0 0 20px"}}>{description}</p><button className="btn btn-primary" onClick={onAction}>{action} <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></button></div><div className="feature-grid">{items.map(([heading,body])=><div className="feature-card" key={heading}><div className="feature-symbol"><ShieldCheck size={20}/></div><h3>{heading}</h3><p>{body}</p></div>)}</div></>;
+}
