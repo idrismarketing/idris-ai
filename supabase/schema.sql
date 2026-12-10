@@ -176,7 +176,6 @@ stable
 security definer
 set search_path = ''
 as $
-
   select exists (
     select 1 from public.conversations c
     where c.id = target_conversation
