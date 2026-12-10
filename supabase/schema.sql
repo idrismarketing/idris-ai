@@ -89,6 +89,7 @@ create table if not exists public.saved_listings (
 
 create table if not exists public.conversations (
   id uuid primary key default gen_random_uuid(),
+  created_by uuid not null references public.profiles(id) on delete cascade,
   listing_id uuid references public.listings(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -167,7 +168,24 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
--- Security-definer membership check avoids recursive RLS on conversation_members.
+-- Security-definer checks avoid recursive RLS when checking conversation access.
+create or replace function public.can_manage_conversation_members(target_conversation uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.conversations c
+    where c.id = target_conversation
+      and (c.created_by = (select auth.uid()) or exists (
+        select 1 from public.conversation_members cm
+        where cm.conversation_id = c.id and cm.user_id = (select auth.uid())
+      ))
+  );
+$;
+
 create or replace function public.is_conversation_member(target_conversation uuid)
 returns boolean
 language sql
@@ -247,13 +265,16 @@ on public.conversations for select to authenticated
 using (public.is_conversation_member(id));
 create policy "Authenticated users can start conversations"
 on public.conversations for insert to authenticated
-with check (true);
+with check (created_by = (select auth.uid()));
 create policy "Conversation members can view membership"
 on public.conversation_members for select to authenticated
 using (public.is_conversation_member(conversation_id));
-create policy "Users can join a conversation as themselves"
+create policy "Conversation participants can add members"
 on public.conversation_members for insert to authenticated
-with check (user_id = (select auth.uid()));
+with check (
+  user_id = (select auth.uid())
+  and public.can_manage_conversation_members(conversation_id)
+);
 create policy "Users can leave a conversation"
 on public.conversation_members for delete to authenticated
 using (user_id = (select auth.uid()));
