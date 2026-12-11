@@ -152,7 +152,7 @@ export default function Home() {
           </>}
 
           {section === "Marketplace" && <>
-            <div className="section-head"><div><h2>Marketplace</h2><p>Find what you need from people and businesses.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</button></div>
+            <div className="section-head"><div><h2>Marketplace</h2><p>Find what you need from people and businesses.</p></div><a className="btn btn-primary" href="/sell"><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</a></div>
             <div className="market-toolbar"><input aria-label="Search marketplace" placeholder="Try “skateboard”, “tomatoes” or “camera”..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light" type="button" aria-label="Search"><Search size={15}/></button></div>
             <div className="market-controls"><div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div><label className="sort-control">Sort <select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="recommended">Recommended</option><option value="name">Name A–Z</option><option value="category">Category</option></select></label></div>
             <div className="preview-note">Preview marketplace — these are sample listings, not live offers. Confirm details and seller identity before arranging a purchase.</div>
