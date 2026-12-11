@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Camera, ChevronRight, CircleHelp, Gavel, Globe2, Heart, LayoutDashboard, MessageCircle, Plus, Repeat2, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Store, Users, BedDouble, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Camera, ChevronRight, CircleHelp, Gavel, Heart, LayoutDashboard, MessageCircle, Plus, Repeat2, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Store, Users, BedDouble, X } from "lucide-react";
 
 type Section = "Overview" | "Marketplace" | "Businesses" | "AI Studio" | "Auctions" | "Messages";
 type Listing = { title: string; category: string; price: string; location: string; emoji: string; description: string };
@@ -147,7 +147,7 @@ export default function Home() {
                 <button className="quick-action" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={19} color="#701b3c"/><b>Join iDris</b><span>Start your journey</span></button>
               </div></div>
             </div>
-            <div className="section-head" style={{marginTop:12}}><div><h2>Featured discoveries</h2><p>A preview of what's possible on iDris.</p></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>View marketplace <ChevronRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></button></div>
+            <div className="section-head" style={{marginTop:12}}><div><h2>Featured discoveries</h2><p>A preview of what&apos;s possible on iDris.</p></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>View marketplace <ChevronRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></button></div>
             <div className="listing-grid">{listings.slice(0,3).map(item => <ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={() => setSaved(old => old.includes(item.title) ? old.filter(x=>x!==item.title) : [...old,item.title])}/>)}</div>
           </>}
 
