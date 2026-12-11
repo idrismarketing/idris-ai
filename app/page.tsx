@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, BriefcaseBusiness, Building2, Camera, ChevronRight, CircleHelp, Gavel, Globe2, Heart, LayoutDashboard, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Users, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Camera, ChevronRight, CircleHelp, Gavel, Globe2, Heart, LayoutDashboard, MessageCircle, Plus, Repeat2, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Store, Users, BedDouble, X } from "lucide-react";
 
 type Section = "Overview" | "Marketplace" | "Businesses" | "AI Studio" | "Auctions" | "Messages";
 type Listing = { title: string; category: string; price: string; location: string; emoji: string; description: string };
@@ -81,11 +81,11 @@ export default function Home() {
       <section className="hero">
         <div className="hero-content">
           <div className="eyebrow">One platform. A continent of possibilities.</div>
-          <h1>Africa is full of<br/>possibility. Find yours.</h1>
-          <p>Discover businesses, shop local, connect with people and unlock opportunities across Africa — all in one place.</p>
+          <h1>Find what you need.<br/>Share what you have.</h1>
+          <p>Shop, sell, swap, discover places and connect with people across Africa. One friendly place to get things moving.</p>
           <form className="hero-search" onSubmit={(event) => { event.preventDefault(); goTo("Marketplace"); }}>
             <Search size={18} color="#8a7c82" style={{alignSelf:"center",marginLeft:9}} />
-            <input aria-label="Search iDris" placeholder="What are you looking for today?" value={query} onChange={e => setQuery(e.target.value)} />
+            <input aria-label="Search iDris" placeholder="Try “10 crates of eggs near me” or “skateboard”" value={query} onChange={e => setQuery(e.target.value)} />
             <button className="btn btn-primary" type="submit">Explore iDris</button>
           </form>
         </div>
@@ -110,12 +110,25 @@ export default function Home() {
 
         <section className="content">
           {section === "Overview" && <>
-            <div className="section-head"><div><h2>Welcome to iDris</h2><p>Your gateway to people, businesses and opportunities.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Join iDris</button></div>
-            <div className="stats">
-              {[{label:"Marketplace listings",value:"Explore",note:"Discover what's available",icon:ShoppingBag},{label:"Business directory",value:"Connect",note:"Find local businesses",icon:Building2},{label:"AI marketing tools",value:"Create",note:"Bring your ideas to life",icon:Sparkles},{label:"African reach",value:"54",note:"Countries in one vision",icon:Globe2}].map(({label,value,note,icon:Icon})=><div className="stat-card" key={label}><div className="stat-top"><span>{label}</span><Icon size={16}/></div><div className="stat-value">{value}</div><div className="stat-note">{note}</div></div>)}
+            <div className="section-head"><div><h2>Welcome to iDris</h2><p>A simple place to discover, trade and connect.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Join iDris</button></div>
+            <div className="trade-actions" aria-label="Ways to trade">
+              <button onClick={() => goTo("Marketplace")}><ShoppingBag/><span><b>Buy</b><small>Find something</small></span></button>
+              <button onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus/><span><b>Sell</b><small>List what you have</small></span></button>
+              <button onClick={() => goTo("Marketplace")}><Repeat2/><span><b>Swap</b><small>Trade or top up</small></span></button>
+              <button onClick={() => goTo("Auctions")}><Gavel/><span><b>Bid</b><small>Join an auction</small></span></button>
+            </div>
+            <div className="discovery-section"><div className="section-head"><div><h2>Explore iDris</h2><p>Start with what you are interested in.</p></div></div>
+              <div className="discovery-grid">
+                <button onClick={() => goTo("Marketplace")}><span className="discovery-icon"><ShoppingBag/></span><b>Products</b><small>Everyday finds and bulk goods</small></button>
+                <button onClick={() => goTo("Businesses")}><span className="discovery-icon"><Building2/></span><b>Businesses</b><small>People and companies</small></button>
+                <button onClick={() => goTo("Marketplace")}><span className="discovery-icon"><Sprout/></span><b>Farming</b><small>Produce, livestock and supplies</small></button>
+                <button onClick={() => setNotice("Events discovery is on the iDris roadmap.")}><span className="discovery-icon"><CalendarDays/></span><b>Events</b><small>Things happening nearby</small></button>
+                <button onClick={() => setNotice("Accommodation discovery is on the iDris roadmap.")}><span className="discovery-icon"><BedDouble/></span><b>Places to stay</b><small>B&Bs, lodges and rentals</small></button>
+                <button onClick={() => goTo("AI Studio")}><span className="discovery-icon"><Sparkles/></span><b>Services</b><small>Skills and local help</small></button>
+              </div>
             </div>
             <div className="grid-two">
-              <div className="panel"><h3 className="panel-title">Explore the ecosystem</h3>
+              <div className="panel"><h3 className="panel-title">Discover what you can do</h3>
                 <div className="activity"><div className="activity-icon"><Store size={17}/></div><div><strong>Discover the marketplace</strong><span>Products and services from across Africa</span></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>Explore</button></div>
                 <div className="activity"><div className="activity-icon"><Building2 size={17}/></div><div><strong>Grow your business</strong><span>Give your brand a place to be discovered</span></div><button className="btn btn-light" onClick={() => goTo("Businesses")}>Explore</button></div>
                 <div className="activity"><div className="activity-icon"><Sparkles size={17}/></div><div><strong>Create with iDris AI</strong><span>Marketing tools built for ambitious brands</span></div><button className="btn btn-light" onClick={() => goTo("AI Studio")}>Explore</button></div>
@@ -132,10 +145,10 @@ export default function Home() {
           </>}
 
           {section === "Marketplace" && <>
-            <div className="section-head"><div><h2>Marketplace</h2><p>Discover products and services from local sellers.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</button></div>
+            <div className="section-head"><div><h2>Marketplace</h2><p>Find what you need from people and businesses.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</button></div>
             <div className="market-toolbar"><input placeholder="Search products, services or locations..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light"><Search size={15}/></button></div>
             <div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div>
-            <div className="listing-grid">{filteredListings.length ? filteredListings.map(item=><ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={()=>setSaved(old=>old.includes(item.title)?old.filter(x=>x!==item.title):[...old,item.title])}/>) : <div className="empty-state">No listings match that search. Try another keyword or category.</div>}</div>
+            <div className="listing-grid">{filteredListings.length ? filteredListings.map(item=><ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={()=>setSaved(old=>old.includes(item.title)?old.filter(x=>x!==item.title):[...old,item.title])}/>) : <div className="empty-state">No matches yet. Try another word or explore a different category.</div>}</div>
           </>}
 
           {section === "Businesses" && <ModulePage icon={<Building2 size={23}/>} title="Business directory" description="A home for African businesses to be discovered, trusted and connected." items={[["Create a business profile","Showcase your company, services and contact details."],["Reach new customers","Help people discover your business by category and location."],["Build your reputation","Create a trusted presence and grow your audience."]]} action="Register your business" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
