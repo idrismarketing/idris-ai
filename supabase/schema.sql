@@ -175,7 +175,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.conversations c
     where c.id = target_conversation
@@ -184,7 +184,7 @@ as $
         where cm.conversation_id = c.id and cm.user_id = (select auth.uid())
       ))
   );
-$;
+$$;
 
 create or replace function public.is_conversation_member(target_conversation uuid)
 returns boolean
