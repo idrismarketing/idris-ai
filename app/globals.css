@@ -89,3 +89,24 @@ a{color:inherit;text-decoration:none}
 @media(max-width:950px){.main-wrap{grid-template-columns:1fr;gap:12px}.sidebar{overflow:auto}.side-nav{flex-direction:row;width:max-content}.side-label{display:none}.stats{grid-template-columns:repeat(2,1fr)}.top-links{display:none}}
 @media(max-width:650px){.topbar{height:64px;padding:0 18px}.hero{margin:14px 14px 20px;padding:34px 22px;border-radius:16px}.hero-search{flex-direction:column}.hero-search input{padding:12px}.main-wrap{padding:0 16px 40px}.grid-two{grid-template-columns:1fr}.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:1fr}.section-head{align-items:start}.top-actions .btn-outline{display:none}}
 @media(max-width:390px){.listing-grid{grid-template-columns:1fr}.stats{gap:8px}.stat-card{padding:12px}}
+
+/* iDris friendly discovery design refresh */
+:root{--wine:#711b3d;--wine-dark:#4d1029;--wine-soft:#f8eef2;--ink:#211b1e;--muted:#766b70;--line:#eee7eb;--canvas:#fcfafb}
+button,input{font-family:'DM Sans',sans-serif}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c78ba2;outline-offset:3px}
+.btn,.side-nav button,.quick-action,.chip{min-height:42px}
+.hero{background:linear-gradient(115deg,#4d1029 0%,#711b3d 58%,#9a536d 100%);box-shadow:0 16px 40px #4d102914}
+.hero-search{min-height:58px}.hero-search input{font-size:14px}
+.trade-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.trade-actions button{display:flex;align-items:center;gap:12px;text-align:left;padding:15px 16px;background:#fff;border:1px solid var(--line);border-radius:15px;color:var(--wine);min-height:76px;transition:.18s}
+.trade-actions button:hover,.discovery-grid button:hover{border-color:#d7b4c2;background:#fffafd;transform:translateY(-2px)}
+.trade-actions svg{width:22px;height:22px;flex:none}.trade-actions b,.trade-actions small{display:block}
+.trade-actions b{font-size:14px;color:var(--ink)}.trade-actions small{font-size:10px;color:var(--muted);margin-top:3px}
+.discovery-section{margin:0 0 24px}
+.discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.discovery-grid button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:15px;background:#fff;border:1px solid var(--line);border-radius:15px;min-height:82px;transition:.18s}
+.discovery-icon{grid-row:1/3;width:44px;height:44px;border-radius:13px;background:var(--wine-soft);display:grid;place-items:center;color:var(--wine)}
+.discovery-icon svg{width:20px;height:20px}.discovery-grid b{font-size:13px;color:var(--ink);align-self:end}
+.discovery-grid small{font-size:10px;line-height:1.4;color:var(--muted);align-self:start;margin-top:3px}
+@media(max-width:760px){.trade-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-actions button{min-height:68px;padding:12px}}
+@media(max-width:390px){.discovery-grid{grid-template-columns:1fr}.hero h1{letter-spacing:-1.5px}}
