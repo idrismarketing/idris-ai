@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, BriefcaseBusiness, Building2, Camera, ChevronRight, CircleHelp, Gavel, Globe2, Heart, LayoutDashboard, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Users, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Camera, ChevronRight, CircleHelp, Gavel, Heart, LayoutDashboard, MessageCircle, Plus, Repeat2, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Store, Users, BedDouble, X } from "lucide-react";
 
 type Section = "Overview" | "Marketplace" | "Businesses" | "AI Studio" | "Auctions" | "Messages";
 type Listing = { title: string; category: string; price: string; location: string; emoji: string; description: string };
@@ -13,9 +13,10 @@ const listings: Listing[] = [
   { title: "Professional camera kit", category: "Electronics", price: "US$1,200", location: "Bulawayo, Zimbabwe", emoji: "📷", description: "Creator bundle · Excellent condition" },
   { title: "Poultry starter pack", category: "Agriculture", price: "US$85", location: "Chitungwiza, Zimbabwe", emoji: "🐓", description: "Feeders, drinkers and starter supplies" },
   { title: "Creative brand package", category: "Services", price: "From US$150", location: "Harare, Zimbabwe", emoji: "🎨", description: "Brand identity · Design · Marketing" },
+  { title: "Beginner skateboard", category: "Sports & Outdoors", price: "US$35", location: "Harare, Zimbabwe", emoji: "🛹", description: "Good starter board · Protective gear recommended" },
 ];
 
-const categories = ["All", "Vehicles", "Property", "Agriculture", "Electronics", "Services"];
+const categories = ["All", "Sports & Outdoors", "Vehicles", "Property", "Agriculture", "Electronics", "Services"];
 const navItems: { label: Section; icon: typeof LayoutDashboard }[] = [
   { label: "Overview", icon: LayoutDashboard }, { label: "Marketplace", icon: ShoppingBag },
   { label: "Businesses", icon: Building2 }, { label: "AI Studio", icon: Sparkles },
@@ -26,6 +27,7 @@ export default function Home() {
   const [section, setSection] = useState<Section>("Overview");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("recommended");
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
   const [email, setEmail] = useState("");
@@ -33,17 +35,22 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
 
-  const filteredListings = useMemo(() => listings.filter(item =>
-    (category === "All" || item.category === category) &&
-    (item.title + " " + item.description + " " + item.location).toLowerCase().includes(query.toLowerCase())
-  ), [category, query]);
+  const filteredListings = useMemo(() => {
+    const matches = listings.filter(item =>
+      (category === "All" || item.category === category) &&
+      (item.title + " " + item.description + " " + item.location + " " + item.category).toLowerCase().includes(query.toLowerCase())
+    );
+    if (sortBy === "name") matches.sort((a,b) => a.title.localeCompare(b.title));
+    if (sortBy === "category") matches.sort((a,b) => a.category.localeCompare(b.category));
+    return matches;
+  }, [category, query, sortBy]);
 
   async function handleAuth() {
     setNotice("");
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) {
-      setNotice("Demo preview: add your Supabase URL and anon key to .env.local to activate secure account registration and sign-in.");
+      setNotice("Demo preview: add your Supabase URL and publishable key to .env.local to activate secure account registration and sign-in.");
       return;
     }
     try {
@@ -70,7 +77,7 @@ export default function Home() {
         <a className="brand" href="#" aria-label="iDris home">
           <span className="brand-mark">i</span><span>iDris<small>AFRICA CONNECTED</small></span>
         </a>
-        <nav className="top-links"><a href="#marketplace" onClick={() => goTo("Marketplace")}>Explore</a><a href="#business" onClick={() => goTo("Businesses")}>For business</a><a href="#ai" onClick={() => goTo("AI Studio")}>iDris AI</a></nav>
+        <nav className="top-links"><a href="#marketplace" onClick={() => goTo("Marketplace")}>Explore</a><a href="#business" onClick={() => goTo("Businesses")}>For business</a><a href="#ai" onClick={() => goTo("AI Studio")}>iDris AI</a><a href="/learn">Learn</a></nav>
         <div className="top-actions">
           <button className="btn btn-outline" onClick={() => { setAuthMode("login"); setAuthOpen(true); }}>Log in</button>
           <button className="btn btn-primary" onClick={() => { setAuthMode("signup"); setAuthOpen(true); }}>Get started <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}} /></button>
@@ -81,11 +88,11 @@ export default function Home() {
       <section className="hero">
         <div className="hero-content">
           <div className="eyebrow">One platform. A continent of possibilities.</div>
-          <h1>Africa is full of<br/>possibility. Find yours.</h1>
-          <p>Discover businesses, shop local, connect with people and unlock opportunities across Africa — all in one place.</p>
+          <h1>Find what you need.<br/>Share what you have.</h1>
+          <p>Shop, sell, swap, discover places and connect with people across Africa. One friendly place to get things moving.</p>
           <form className="hero-search" onSubmit={(event) => { event.preventDefault(); goTo("Marketplace"); }}>
             <Search size={18} color="#8a7c82" style={{alignSelf:"center",marginLeft:9}} />
-            <input aria-label="Search iDris" placeholder="What are you looking for today?" value={query} onChange={e => setQuery(e.target.value)} />
+            <input aria-label="Search iDris" placeholder="Try “10 crates of eggs near me” or “skateboard”" value={query} onChange={e => setQuery(e.target.value)} />
             <button className="btn btn-primary" type="submit">Explore iDris</button>
           </form>
         </div>
@@ -110,12 +117,25 @@ export default function Home() {
 
         <section className="content">
           {section === "Overview" && <>
-            <div className="section-head"><div><h2>Welcome to iDris</h2><p>Your gateway to people, businesses and opportunities.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Join iDris</button></div>
-            <div className="stats">
-              {[{label:"Marketplace listings",value:"Explore",note:"Discover what's available",icon:ShoppingBag},{label:"Business directory",value:"Connect",note:"Find local businesses",icon:Building2},{label:"AI marketing tools",value:"Create",note:"Bring your ideas to life",icon:Sparkles},{label:"African reach",value:"54",note:"Countries in one vision",icon:Globe2}].map(({label,value,note,icon:Icon})=><div className="stat-card" key={label}><div className="stat-top"><span>{label}</span><Icon size={16}/></div><div className="stat-value">{value}</div><div className="stat-note">{note}</div></div>)}
+            <div className="section-head"><div><h2>Welcome to iDris</h2><p>A simple place to discover, trade and connect.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Join iDris</button></div>
+            <div className="trade-actions" aria-label="Ways to trade">
+              <button onClick={() => goTo("Marketplace")}><ShoppingBag/><span><b>Buy</b><small>Find something</small></span></button>
+              <button onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus/><span><b>Sell</b><small>List what you have</small></span></button>
+              <button onClick={() => goTo("Marketplace")}><Repeat2/><span><b>Swap</b><small>Trade or top up</small></span></button>
+              <button onClick={() => goTo("Auctions")}><Gavel/><span><b>Bid</b><small>Join an auction</small></span></button>
+            </div>
+            <div className="discovery-section"><div className="section-head"><div><h2>Explore iDris</h2><p>Start with what you are interested in.</p></div></div>
+              <div className="discovery-grid">
+                <button onClick={() => goTo("Marketplace")}><span className="discovery-icon"><ShoppingBag/></span><b>Products</b><small>Everyday finds and bulk goods</small></button>
+                <button onClick={() => goTo("Businesses")}><span className="discovery-icon"><Building2/></span><b>Businesses</b><small>People and companies</small></button>
+                <button onClick={() => goTo("Marketplace")}><span className="discovery-icon"><Sprout/></span><b>Farming</b><small>Produce, livestock and supplies</small></button>
+                <button onClick={() => setNotice("Events discovery is on the iDris roadmap.")}><span className="discovery-icon"><CalendarDays/></span><b>Events</b><small>Things happening nearby</small></button>
+                <button onClick={() => setNotice("Accommodation discovery is on the iDris roadmap.")}><span className="discovery-icon"><BedDouble/></span><b>Places to stay</b><small>B&Bs, lodges and rentals</small></button>
+                <button onClick={() => goTo("AI Studio")}><span className="discovery-icon"><Sparkles/></span><b>Services</b><small>Skills and local help</small></button>
+              </div>
             </div>
             <div className="grid-two">
-              <div className="panel"><h3 className="panel-title">Explore the ecosystem</h3>
+              <div className="panel"><h3 className="panel-title">Discover what you can do</h3>
                 <div className="activity"><div className="activity-icon"><Store size={17}/></div><div><strong>Discover the marketplace</strong><span>Products and services from across Africa</span></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>Explore</button></div>
                 <div className="activity"><div className="activity-icon"><Building2 size={17}/></div><div><strong>Grow your business</strong><span>Give your brand a place to be discovered</span></div><button className="btn btn-light" onClick={() => goTo("Businesses")}>Explore</button></div>
                 <div className="activity"><div className="activity-icon"><Sparkles size={17}/></div><div><strong>Create with iDris AI</strong><span>Marketing tools built for ambitious brands</span></div><button className="btn btn-light" onClick={() => goTo("AI Studio")}>Explore</button></div>
@@ -127,15 +147,17 @@ export default function Home() {
                 <button className="quick-action" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={19} color="#701b3c"/><b>Join iDris</b><span>Start your journey</span></button>
               </div></div>
             </div>
-            <div className="section-head" style={{marginTop:12}}><div><h2>Featured discoveries</h2><p>A preview of what's possible on iDris.</p></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>View marketplace <ChevronRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></button></div>
+            <div className="section-head" style={{marginTop:12}}><div><h2>Featured discoveries</h2><p>A preview of what&apos;s possible on iDris.</p></div><button className="btn btn-light" onClick={() => goTo("Marketplace")}>View marketplace <ChevronRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></button></div>
             <div className="listing-grid">{listings.slice(0,3).map(item => <ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={() => setSaved(old => old.includes(item.title) ? old.filter(x=>x!==item.title) : [...old,item.title])}/>)}</div>
           </>}
 
           {section === "Marketplace" && <>
-            <div className="section-head"><div><h2>Marketplace</h2><p>Discover products and services from local sellers.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</button></div>
-            <div className="market-toolbar"><input placeholder="Search products, services or locations..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light"><Search size={15}/></button></div>
-            <div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div>
-            <div className="listing-grid">{filteredListings.length ? filteredListings.map(item=><ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={()=>setSaved(old=>old.includes(item.title)?old.filter(x=>x!==item.title):[...old,item.title])}/>) : <div className="empty-state">No listings match that search. Try another keyword or category.</div>}</div>
+            <div className="section-head"><div><h2>Marketplace</h2><p>Find what you need from people and businesses.</p></div><a className="btn btn-primary" href="/sell"><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</a></div>
+            <div className="market-toolbar"><input aria-label="Search marketplace" placeholder="Try “skateboard”, “tomatoes” or “camera”..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light" type="button" aria-label="Search"><Search size={15}/></button></div>
+            <div className="market-controls"><div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div><label className="sort-control">Sort <select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="recommended">Recommended</option><option value="name">Name A–Z</option><option value="category">Category</option></select></label></div>
+            <div className="preview-note">Preview marketplace — these are sample listings, not live offers. Confirm details and seller identity before arranging a purchase.</div>
+            <div className="listing-grid">{filteredListings.length ? filteredListings.map(item=><ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={()=>setSaved(old=>old.includes(item.title)?old.filter(x=>x!==item.title):[...old,item.title])}/>) : <div className="empty-state">No matches yet. Try another word or explore a different category.</div>}</div>
+            <p className="market-safety">Buying for someone under 18? A parent or trusted guardian should help with payments, seller contact and collection.</p>
           </>}
 
           {section === "Businesses" && <ModulePage icon={<Building2 size={23}/>} title="Business directory" description="A home for African businesses to be discovered, trusted and connected." items={[["Create a business profile","Showcase your company, services and contact details."],["Reach new customers","Help people discover your business by category and location."],["Build your reputation","Create a trusted presence and grow your audience."]]} action="Register your business" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
@@ -148,7 +170,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="footer">© 2026 iDris. Africa Connected. Opportunities Unlocked. <span style={{margin:"0 8px"}}>·</span> Built with ambition in Africa.</footer>
+      <footer className="footer">© 2026 iDris. Africa Connected. Opportunities Unlocked. <span style={{margin:"0 8px"}}>·</span> Built with ambition in Africa. <a href="/learn" style={{color:"#701b3c",fontWeight:700,marginLeft:10}}>Learning hub</a></footer>
 
       {authOpen && <div className="modal-backdrop" onClick={()=>setAuthOpen(false)}><div className="modal" onClick={e=>e.stopPropagation()}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:17}}><div className="brand"><span className="brand-mark">i</span><span>iDris<small>AFRICA CONNECTED</small></span></div><button className="btn btn-light" onClick={()=>setAuthOpen(false)} aria-label="Close"><X size={17}/></button></div>
