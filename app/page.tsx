@@ -13,9 +13,10 @@ const listings: Listing[] = [
   { title: "Professional camera kit", category: "Electronics", price: "US$1,200", location: "Bulawayo, Zimbabwe", emoji: "📷", description: "Creator bundle · Excellent condition" },
   { title: "Poultry starter pack", category: "Agriculture", price: "US$85", location: "Chitungwiza, Zimbabwe", emoji: "🐓", description: "Feeders, drinkers and starter supplies" },
   { title: "Creative brand package", category: "Services", price: "From US$150", location: "Harare, Zimbabwe", emoji: "🎨", description: "Brand identity · Design · Marketing" },
+  { title: "Beginner skateboard", category: "Sports & Outdoors", price: "US$35", location: "Harare, Zimbabwe", emoji: "🛹", description: "Good starter board · Protective gear recommended" },
 ];
 
-const categories = ["All", "Vehicles", "Property", "Agriculture", "Electronics", "Services"];
+const categories = ["All", "Sports & Outdoors", "Vehicles", "Property", "Agriculture", "Electronics", "Services"];
 const navItems: { label: Section; icon: typeof LayoutDashboard }[] = [
   { label: "Overview", icon: LayoutDashboard }, { label: "Marketplace", icon: ShoppingBag },
   { label: "Businesses", icon: Building2 }, { label: "AI Studio", icon: Sparkles },
@@ -26,6 +27,7 @@ export default function Home() {
   const [section, setSection] = useState<Section>("Overview");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("recommended");
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
   const [email, setEmail] = useState("");
@@ -33,10 +35,15 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
 
-  const filteredListings = useMemo(() => listings.filter(item =>
-    (category === "All" || item.category === category) &&
-    (item.title + " " + item.description + " " + item.location).toLowerCase().includes(query.toLowerCase())
-  ), [category, query]);
+  const filteredListings = useMemo(() => {
+    const matches = listings.filter(item =>
+      (category === "All" || item.category === category) &&
+      (item.title + " " + item.description + " " + item.location + " " + item.category).toLowerCase().includes(query.toLowerCase())
+    );
+    if (sortBy === "name") matches.sort((a,b) => a.title.localeCompare(b.title));
+    if (sortBy === "category") matches.sort((a,b) => a.category.localeCompare(b.category));
+    return matches;
+  }, [category, query, sortBy]);
 
   async function handleAuth() {
     setNotice("");
@@ -146,9 +153,11 @@ export default function Home() {
 
           {section === "Marketplace" && <>
             <div className="section-head"><div><h2>Marketplace</h2><p>Find what you need from people and businesses.</p></div><button className="btn btn-primary" onClick={() => {setAuthMode("signup");setAuthOpen(true);}}><Plus size={14} style={{display:"inline",verticalAlign:"middle"}}/> Sell on iDris</button></div>
-            <div className="market-toolbar"><input placeholder="Search products, services or locations..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light"><Search size={15}/></button></div>
-            <div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div>
+            <div className="market-toolbar"><input aria-label="Search marketplace" placeholder="Try “skateboard”, “tomatoes” or “camera”..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-light" type="button" aria-label="Search"><Search size={15}/></button></div>
+            <div className="market-controls"><div className="chips">{categories.map(item=><button key={item} className={"chip "+(category===item?"selected":"")} onClick={()=>setCategory(item)}>{item}</button>)}</div><label className="sort-control">Sort <select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="recommended">Recommended</option><option value="name">Name A–Z</option><option value="category">Category</option></select></label></div>
+            <div className="preview-note">Preview marketplace — these are sample listings, not live offers. Confirm details and seller identity before arranging a purchase.</div>
             <div className="listing-grid">{filteredListings.length ? filteredListings.map(item=><ListingCard key={item.title} item={item} saved={saved.includes(item.title)} onSave={()=>setSaved(old=>old.includes(item.title)?old.filter(x=>x!==item.title):[...old,item.title])}/>) : <div className="empty-state">No matches yet. Try another word or explore a different category.</div>}</div>
+            <p className="market-safety">Buying for someone under 18? A parent or trusted guardian should help with payments, seller contact and collection.</p>
           </>}
 
           {section === "Businesses" && <ModulePage icon={<Building2 size={23}/>} title="Business directory" description="A home for African businesses to be discovered, trusted and connected." items={[["Create a business profile","Showcase your company, services and contact details."],["Reach new customers","Help people discover your business by category and location."],["Build your reputation","Create a trusted presence and grow your audience."]]} action="Register your business" onAction={()=>{setAuthMode("signup");setAuthOpen(true);}}/>}
