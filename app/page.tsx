@@ -48,9 +48,9 @@ export default function Home() {
   async function handleAuth() {
     setNotice("");
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) {
-      setNotice("Demo preview: add your Supabase URL and anon key to .env.local to activate secure account registration and sign-in.");
+      setNotice("Demo preview: add your Supabase URL and publishable key to .env.local to activate secure account registration and sign-in.");
       return;
     }
     try {
