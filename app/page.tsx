@@ -77,7 +77,7 @@ export default function Home() {
         <a className="brand" href="#" aria-label="iDris home">
           <span className="brand-mark">i</span><span>iDris<small>AFRICA CONNECTED</small></span>
         </a>
-        <nav className="top-links"><a href="#marketplace" onClick={() => goTo("Marketplace")}>Explore</a><a href="#business" onClick={() => goTo("Businesses")}>For business</a><a href="#ai" onClick={() => goTo("AI Studio")}>iDris AI</a></nav>
+        <nav className="top-links"><a href="#marketplace" onClick={() => goTo("Marketplace")}>Explore</a><a href="#business" onClick={() => goTo("Businesses")}>For business</a><a href="#ai" onClick={() => goTo("AI Studio")}>iDris AI</a><a href="/learn">Learn</a></nav>
         <div className="top-actions">
           <button className="btn btn-outline" onClick={() => { setAuthMode("login"); setAuthOpen(true); }}>Log in</button>
           <button className="btn btn-primary" onClick={() => { setAuthMode("signup"); setAuthOpen(true); }}>Get started <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}} /></button>
@@ -170,7 +170,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="footer">© 2026 iDris. Africa Connected. Opportunities Unlocked. <span style={{margin:"0 8px"}}>·</span> Built with ambition in Africa.</footer>
+      <footer className="footer">© 2026 iDris. Africa Connected. Opportunities Unlocked. <span style={{margin:"0 8px"}}>·</span> Built with ambition in Africa. <a href="/learn" style={{color:"#701b3c",fontWeight:700,marginLeft:10}}>Learning hub</a></footer>
 
       {authOpen && <div className="modal-backdrop" onClick={()=>setAuthOpen(false)}><div className="modal" onClick={e=>e.stopPropagation()}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:17}}><div className="brand"><span className="brand-mark">i</span><span>iDris<small>AFRICA CONNECTED</small></span></div><button className="btn btn-light" onClick={()=>setAuthOpen(false)} aria-label="Close"><X size={17}/></button></div>
